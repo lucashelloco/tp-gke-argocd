@@ -12,13 +12,15 @@ spec:
   minReplicas: 2
   maxReplicas: 10
   metrics:
-    # 5.4 : comparaison temporaire avec le CPU
-    - type: Resource
-      resource:
-        name: cpu
+    - type: Pods
+      pods:
+        metric:
+          # Metrique Prometheus "http_requests_total" (compteur), vue par
+          # l'adaptateur comme un debit en requetes/seconde par pod.
+          name: prometheus.googleapis.com|http_requests_total|counter
         target:
-          type: Utilization
-          averageUtilization: 70
+          type: AverageValue
+          averageValue: "10"
   behavior:
     scaleUp:
       stabilizationWindowSeconds: 0
