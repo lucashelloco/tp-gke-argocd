@@ -20,7 +20,7 @@ spec:
           name: prometheus.googleapis.com|http_requests_total|counter
         target:
           type: AverageValue
-          averageValue: "10"
+          averageValue: "20"
   behavior:
     scaleUp:
       stabilizationWindowSeconds: 0
