@@ -1,0 +1,36 @@
+# Adaptateur de metriques personnalisees de Google : il rend les metriques
+# Cloud Monitoring (dont celles de Prometheus gere) lisibles par le HPA,
+# via l'API Kubernetes custom.metrics.k8s.io.
+# Argo CD le deploie directement depuis le depot officiel de Google,
+# fige sur un commit precis pour que le TP reste reproductible.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: custom-metrics-adapter
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/GoogleCloudPlatform/k8s-stackdriver.git
+    targetRevision: 8df08ef6debe7681c329f31ad256beef59d421ad
+    path: custom-metrics-stackdriver-adapter/deploy/production
+    directory:
+      include: adapter_new_resource_model.yaml
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: custom-metrics
+  # Autopilot ajuste les ressources (minimums GKE) et ajoute une tolerance
+  # d'architecture : sans cela, Argo CD verrait un ecart permanent.
+  ignoreDifferences:
+    - group: apps
+      kind: Deployment
+      name: custom-metrics-stackdriver-adapter
+      jqPathExpressions:
+        - .spec.template.spec.containers[].resources
+        - .spec.template.spec.tolerations
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - RespectIgnoreDifferences=true

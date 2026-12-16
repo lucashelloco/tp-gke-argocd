@@ -1,0 +1,27 @@
+# Generateur de charge a debit FIXE (fortio) : on sait exactement combien de
+# requetes/seconde on envoie, donc combien de pods le HPA devrait viser.
+# Usage : modifier QPS puis  kubectl -n demo apply -f load-test.yaml
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: load-test
+spec:
+  backoffLimit: 0
+  ttlSecondsAfterFinished: 600
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: fortio
+          image: fortio/fortio:1.77.0
+          args:
+            - load
+            - -qps=60              # requetes/seconde envoyees (a faire varier)
+            - -c=8                 # connexions simultanees
+            - -t=6m                # duree du test
+            - -allow-initial-errors
+            - http://podinfo.demo.svc.cluster.local:9898/
+          resources:
+            requests:
+              cpu: 250m
+              memory: 128Mi

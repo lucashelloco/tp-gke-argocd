@@ -1,0 +1,14 @@
+# Demande a Google Cloud Managed Service for Prometheus (actif par defaut sur
+# Autopilot) de collecter les metriques exposees par podinfo sur /metrics.
+apiVersion: monitoring.googleapis.com/v1
+kind: PodMonitoring
+metadata:
+  name: podinfo
+spec:
+  selector:
+    matchLabels:
+      app: podinfo
+  endpoints:
+    - port: http
+      path: /metrics
+      interval: 15s
