@@ -29,7 +29,7 @@ spec:
           value: 100          # au plus doubler le nombre de pods...
           periodSeconds: 30   # ...toutes les 30 secondes
     scaleDown:
-      stabilizationWindowSeconds: 0     # attendre 2 min de calme avant de reduire
+      stabilizationWindowSeconds: 120   # attendre 2 min de calme avant de reduire
       policies:
         - type: Pods
           value: 2
