@@ -17,15 +17,15 @@ spec:
       # L'image podinfo tourne deja avec un utilisateur non-root ("app").
       containers:
         - name: podinfo
-          image: ghcr.io/stefanprodan/podinfo:6.17.0
+          image: ghcr.io/stefanprodan/podinfo:7.0.0
           ports:
             - name: http
               containerPort: 9898
           env:
             - name: PODINFO_UI_MESSAGE
-              value: "Bonjour depuis le cluster de __STUDENT_ID__"
+              value: "ta mere c'est lulu"
             - name: PODINFO_UI_COLOR
-              value: "#34577c"
+              value: "#2f855a"
           readinessProbe:
             httpGet:
               path: /readyz
