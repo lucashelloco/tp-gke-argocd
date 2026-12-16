@@ -1,0 +1,22 @@
+# Plan B (Annexe B du guide) : a utiliser A LA PLACE de gitops/apps/cloudflared.yaml
+# si vous n'avez pas de nom de domaine dans votre compte Cloudflare.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: cloudflared
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: __REPO_URL__
+    targetRevision: HEAD
+    path: gitops/cloudflared-quick
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: cloudflared
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

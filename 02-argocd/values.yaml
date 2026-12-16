@@ -1,0 +1,48 @@
+# Valeurs Helm pour le chart argo/argo-cd (version figee dans le guide).
+# Objectif : une installation legere, adaptee a GKE Autopilot
+# (on paie les ressources demandees par les pods, donc on les fixe nous-memes).
+
+global:
+  # Remplace a l'installation par --set global.domain=argocd.<votre-domaine>
+  domain: argocd.example.com
+
+configs:
+  params:
+    # TLS est termine par Cloudflare (etape 3) : argocd-server parle en HTTP.
+    server.insecure: true
+
+# Composants non utilises dans ce TP.
+dex:
+  enabled: false
+notifications:
+  enabled: false
+
+controller:
+  resources:
+    requests:
+      cpu: 250m
+      memory: 512Mi
+
+server:
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+
+repoServer:
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+
+applicationSet:
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+
+redis:
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi

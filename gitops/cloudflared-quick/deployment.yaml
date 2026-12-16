@@ -1,0 +1,78 @@
+# Plan B (sans nom de domaine) : "quick tunnels" Cloudflare.
+# Chaque Deployment ouvre une URL aleatoire en *.trycloudflare.com, visible dans ses logs.
+# L'URL change a chaque redemarrage du pod : reserve au TP, jamais en production.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: quick-tunnel-argocd
+  labels:
+    app: quick-tunnel-argocd
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: quick-tunnel-argocd
+  template:
+    metadata:
+      labels:
+        app: quick-tunnel-argocd
+    spec:
+      securityContext:
+        runAsNonRoot: true
+      containers:
+        - name: cloudflared
+          image: cloudflare/cloudflared:2026.12.0
+          args:
+            - tunnel
+            - --no-autoupdate
+            - --url
+            - http://argocd-server.argocd.svc.cluster.local:80
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              memory: 128Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: quick-tunnel-demo
+  labels:
+    app: quick-tunnel-demo
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: quick-tunnel-demo
+  template:
+    metadata:
+      labels:
+        app: quick-tunnel-demo
+    spec:
+      securityContext:
+        runAsNonRoot: true
+      containers:
+        - name: cloudflared
+          image: cloudflare/cloudflared:2026.12.0
+          args:
+            - tunnel
+            - --no-autoupdate
+            - --url
+            - http://podinfo.demo.svc.cluster.local:9898
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              memory: 128Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
